@@ -407,7 +407,7 @@ all_entries = []
 seen_titles = set()
 RSS_URLS = list(dict.fromkeys(RSS_URLS))
 for url in RSS_URLS:
-    if len(all_entries) >= 20:
+    if len(all_entries) >= 30:  # Limitar a 30 noticias en total
         break
     print(f"Obteniendo RSS: {url}")
     try:
