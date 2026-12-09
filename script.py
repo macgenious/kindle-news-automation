@@ -346,29 +346,35 @@ TOPIC_KEYWORDS = {
 
 
 def is_relevant(text):
-    """
-    Devuelve las categorías que coinciden con el contenido.
-    """
+    if not text:
+        return False
     low = text.lower()
-    matches = []
-
     for category, keywords in TOPIC_KEYWORDS.items():
         for keyword in keywords:
+            kw = keyword.lower()
+            if kw in {"ai", "gpu", "cpu", "ipo", "lng", "fdi"}:
+                if re.search(r"\b" + re.escape(kw) + r"\b", low):
+                    return True
+            elif kw in low:
+                return True
+    return False
 
-            # Evitar coincidencias parciales incorrectas
-            # para términos cortos como AI, GPU o IPO.
-            if keyword.lower() in {"ai", "gpu", "cpu", "ipo", "lng", "fdi"}:
-                pattern = r"\b" + re.escape(keyword) + r"\b"
-
-                if re.search(pattern, low):
-                    matches.append(category)
+def matching_topics(text):
+    if not text:
+        return []
+    low = text.lower()
+    found = []
+    for category, keywords in TOPIC_KEYWORDS.items():
+        for keyword in keywords:
+            kw = keyword.lower()
+            if kw in {"ai", "gpu", "cpu", "ipo", "lng", "fdi"}:
+                if re.search(r"\b" + re.escape(kw) + r"\b", low):
+                    found.append(category)
                     break
-
-            elif keyword.lower() in low:
-                matches.append(category)
+            elif kw in low:
+                found.append(category)
                 break
-
-    return bool(matches(text))
+    return found
 
 # Encabezados más completos, reducen la probabilidad de ser identificado como bot
 HEADERS = {
@@ -399,7 +405,10 @@ fecha = datetime.now().strftime("%Y-%m-%d")
 pdf_filename = f"noticias_{fecha}.pdf"
 all_entries = []
 seen_titles = set()
+RSS_URLS = list(dict.fromkeys(RSS_URLS))
 for url in RSS_URLS:
+    if len(all_entries) >= 20:
+        break
     print(f"Obteniendo RSS: {url}")
     try:
         feed = feedparser.parse(url)
@@ -423,7 +432,7 @@ for url in RSS_URLS:
                     extracted = clean_body(trafilatura.extract(resp.text))
                     if extracted:
                         extracted = extracted.strip()
-                    if extracted and 300 <= len(extracted) <= 1200:
+                    if extracted and 300 <= len(extracted) <= 1500:
                         full_text = extracted
                         print(f"    ✅ Obtenidos {len(full_text)} caracteres")
                     else:
@@ -433,7 +442,7 @@ for url in RSS_URLS:
 
             if not full_text:
                 clean = re.sub(r'<[^>]+>', '', rss_summary).strip()
-                if clean and len(clean) >= 300 and len(clean) <= 1200:
+                if clean and len(clean) >= 300 and len(clean) <= 1500:
                     full_text = clean
                     print(f"    ✅ Usando resumen RSS ({len(clean)} chars)")
                 else:
@@ -462,7 +471,6 @@ for url in RSS_URLS:
     except Exception as e:
         print(f"  ❌ Error al procesar la fuente: {e}")
 
-all_entries = all_entries[:20]
 print(f"\nTotal de noticias a escribir en el PDF: {len(all_entries)}")
 
 if not all_entries:
