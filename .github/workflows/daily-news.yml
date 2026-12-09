@@ -2,7 +2,7 @@ name: Daily News PDF
 
 on:
   schedule:
-    - cron: "15 7 * * *"
+    - cron: "0 6 * * *"
       timezone: "Europe/Madrid"
 
   workflow_dispatch:
