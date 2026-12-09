@@ -94,6 +94,7 @@ def clean_body(text):
 fecha = datetime.now().strftime("%Y-%m-%d")
 pdf_filename = f"noticias_{fecha}.pdf"
 all_entries = []
+seen_titles = set()
 for url in RSS_URLS:
     print(f"Obteniendo RSS: {url}")
     try:
@@ -102,8 +103,8 @@ for url in RSS_URLS:
             print("  ⚠️ No se obtuvieron noticias, se omite esta fuente")
             continue
         valid_count = 0
-        for entry in feed.entries[:5]:  # Cada fuente toma 5 noticias válidas, total aproximadamente 20
-            if valid_count >= 5:
+        for entry in feed.entries[:3]:  # Cada fuente toma 5 noticias válidas, total aproximadamente 20
+            if valid_count >= 3:
                 break
             title = entry.get("title", "Sin título")
             link = entry.get("link", "")
@@ -140,13 +141,18 @@ for url in RSS_URLS:
                 print(f"    ⏭️ Tema no relevante, se omite: {title[:50]}...")
                 continue
 
+            # Evitar duplicados por título
+            if title.lower() in seen_titles:
+                continue
+            seen_titles.add(title.lower())
+
             all_entries.append({"title": title, "body": full_text})
             valid_count += 1
             time.sleep(random.uniform(0.5, 1.0))  # Intervalo aleatorio, reduce el riesgo de bloqueo
     except Exception as e:
         print(f"  ❌ Error al procesar la fuente: {e}")
 
-all_entries = all_entries[:15]
+all_entries = all_entries[:20]
 print(f"\nTotal de noticias a escribir en el PDF: {len(all_entries)}")
 
 if not all_entries:
