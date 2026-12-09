@@ -48,3 +48,9 @@ jobs:
           path: noticias_*.pdf
           if-no-files-found: error
           retention-days: 7
+      - name: Send PDF by email
+        env:
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python send_email.py
