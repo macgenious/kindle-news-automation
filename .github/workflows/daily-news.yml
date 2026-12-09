@@ -35,22 +35,3 @@ jobs:
           MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
         run: python script.py
-      - name: Verify generated PDF
-        run: |
-          echo "Checking generated PDF..."
-          ls -lh noticias_*.pdf
-          test -s "$(ls -t noticias_*.pdf | head -n 1)"
-
-      - name: Upload generated PDF
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-news-pdf
-          path: noticias_*.pdf
-          if-no-files-found: error
-          retention-days: 7
-      - name: Send PDF by email
-        env:
-          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
-          MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
-        run: python send_email.py

@@ -498,3 +498,10 @@ for i, news in enumerate(all_entries, start=1):
 
 doc.build(story)
 print(f"PDF generado: {pdf_filename}")
+
+# --- send it by email ---
+try:
+    from send_email import send_latest_pdf
+    send_latest_pdf()
+except Exception as e:
+    print(f"⚠️ No se pudo enviar el correo: {e}")

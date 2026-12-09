@@ -4,6 +4,8 @@ import ssl
 import smtplib
 from pathlib import Path
 from email.message import EmailMessage
+from dotenv import load_dotenv
+load_dotenv()
 
 
 def send_latest_pdf():
