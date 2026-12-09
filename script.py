@@ -25,7 +25,20 @@ HEADERS = {
     "Referer": "https://www.google.com/",
 }
 
-MAX_LEN = 1000
+BOILERPLATE = [
+    r"Advertisement",
+    r"\d+-MIN READ\d*-MIN(\s*Listen)?",
+    r"With your current subscription plan.*",
+    r"©\s*\w+",
+    r"\(Photo by[^)]*\)",
+    r"\(Source photos? by[^)]*\)",
+]
+
+def clean_body(text):
+    for pat in BOILERPLATE:
+        text = re.sub(pat, "", text, flags=re.I)
+    return re.sub(r"\s+", " ", text).strip()
+
 
 all_entries = []
 for url in RSS_URLS:
@@ -49,21 +62,24 @@ for url in RSS_URLS:
                     print(f"  Extrayendo cuerpo: {title[:50]}...")
                     resp = requests.get(link, headers=HEADERS, timeout=12)
                     resp.raise_for_status()
-                    extracted = trafilatura.extract(resp.text)
-                    if extracted and len(extracted.strip()) > 300 and len(extracted.strip()) < MAX_LEN:
-                        full_text = extracted.strip()
+                    extracted = clean_body(trafilatura.extract(resp.text))
+                    if extracted:
+                        extracted = extracted.strip()
+                    if extracted and 600 <= len(extracted) <= 1200:
+                        full_text = extracted
                         print(f"    ✅ Obtenidos {len(full_text)} caracteres")
                     else:
-                        print(f"    ⚠️ La extracción fue demasiado corta, se usa el resumen del RSS")
+                        print(f"    ⚠️ Extracción insuficiente ({len(extracted or '')} chars), probando RSS")
                 except Exception as e:
                     print(f"    ❌ Extracción fallida: {e}")
 
             if not full_text:
                 clean = re.sub(r'<[^>]+>', '', rss_summary).strip()
-                if clean:
+                if clean and len(clean) >= 600 and len(clean) <= 1200:
                     full_text = clean
+                    print(f"    ✅ Usando resumen RSS ({len(clean)} chars)")
                 else:
-                    print(f"    ⏭️ Sin resumen válido, se omite esta noticia: {title[:50]}...")
+                    print(f"    ⏭️ Sin cuerpo válido ({len(clean)} chars), se omite: {title[:50]}...")
                     continue  # No se añade a all_entries, se pasa a la siguiente
 
             all_entries.append({"title": title, "body": full_text})
