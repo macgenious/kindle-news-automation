@@ -1,4 +1,4 @@
-# 📰 Automated News Digest
+# 📰 Automated News PDF generator
 
 A Python pipeline that **collects articles from ~60 RSS feeds**, filters them by topic (economics, finance, technology, engineering, energy, etc.), extracts the full article body, and generates a **clean, print-ready PDF** that is **automatically emailed** to you every day.
 
@@ -39,7 +39,18 @@ A Python pipeline that **collects articles from ~60 RSS feeds**, filters them by
 
 ## 🚀 Installation
 
+**Option 1 — download the packaged release (recommended):**
+
+1. Go to the [https://github.com/macgenious/kindle-news-automation/tags](https://github.com/macgenious/kindle-news-automation/archive/refs/tags/v1.0.0.zip) and download `kindle-news-automation-1.0.0.zip`.
+2. Unzip it anywhere.
+3. Copy `.env.example` to `.env` and fill in your credentials (see below).
+4. Run `./run.sh` (macOS/Linux) or `run.bat` (Windows). The script creates a virtualenv, installs dependencies, and runs the pipeline.
+
+**Option 2 — from source:**
+
 ```bash
+git clone https://github.com/<you>/<repo>.git
+cd <repo>
 python -m venv news_env
 source news_env/bin/activate
 pip install -r requirements.txt
@@ -65,11 +76,24 @@ MAIL_TO=recipient@example.com
 python script.py
 ```
 
+**⏰ Run it on a schedule (GitHub Actions)**
+
+The repo includes a GitHub Actions workflow that runs the pipeline daily and emails the digest. To use it on your own fork:
+
+1. Add MAIL_USERNAME, MAIL_APP_PASSWORD, and MAIL_TO as repository secrets (Settings → Secrets and variables → Actions).
+
+2. Enable Actions for the repo if it's disabled.
+
+3. The cron schedule is defined in .github/workflows/ — adjust the time to your timezone if needed.
+
+You can also trigger it manually from the Actions tab ("Run workflow").
+
 ---
 
 ## 🛠️ Customization
 
-Edit `RSS_URLS`, the `>= 30` cap, or the `300 <= len(...) <= 1500` constraints in `script.py`.
+Edit `RSS_URLS`, the `>= 30` cap, or the `300 <= len(...) <= 1500` constraints in `script.py`. As well as the
+keywords filters or the boilerplate dictionary.
 
 ---
 
