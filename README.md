@@ -3,6 +3,11 @@
 A Python pipeline that **collects articles from ~60 RSS feeds**, filters them by topic (economics, finance, technology, engineering, energy, etc.), extracts the full article body, and generates a **clean, print-ready PDF** that is **automatically emailed** to you every day.
 
 ---
+## 💡 Motivation
+
+I love to read in kindle, but its usefullness is ruined by the bad quality of its OS and components so using the browser to find the original to read is not an option (the refresh rate and js errors). So I built this python script to send me every morning the most recent news in pdf.
+
+---
 
 ## ✨ Features
 
